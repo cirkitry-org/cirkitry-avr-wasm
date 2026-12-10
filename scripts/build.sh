@@ -114,7 +114,9 @@ stage_wasm() {
   emmake make -j"$JOBS" all-build-libiberty all-build-libcpp
   # cc1plus also links libcody (C++ modules) and gcc's own zlib, built for the WebAssembly host.
   emmake make -j"$JOBS" all-libiberty all-libcpp all-libdecnumber all-libbacktrace all-libcody all-zlib configure-gcc
-  emmake make -j"$JOBS" -C gcc cc1plus
+  # Calling make inside gcc/ skips the top level, so pass the build-machine compilers ourselves;
+  # otherwise the generator programs (genchecksum, genmodes...) get built with em++.
+  emmake make -j"$JOBS" -C gcc cc1plus CC_FOR_BUILD=gcc CXX_FOR_BUILD=g++
   cp gcc/cc1plus "$OUT/tools/cc1plus.mjs" && cp gcc/cc1plus.wasm "$OUT/tools/cc1plus.wasm"
   ls -la "$OUT/tools"
 }
