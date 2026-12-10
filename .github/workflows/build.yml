@@ -31,7 +31,7 @@ jobs:
         run: source "$HOME/emsdk/emsdk_env.sh" && bash scripts/build.sh wasm
       - name: Stage 4 (package)
         run: |
-          curl -fsSL https://www.gnu.org/licenses/gpl-3.0.txt -o LICENSE-GPL-3.0.txt
+          cp work/src/gcc-*/COPYING3 LICENSE-GPL-3.0.txt   # the GPL v3 text, from the GCC source we built
           PATH="$PWD/work/native/bin:$PATH" bash scripts/build.sh package
       - name: Self-test
         run: npm ci && node scripts/selftest.mjs
