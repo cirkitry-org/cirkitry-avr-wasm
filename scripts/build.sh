@@ -79,6 +79,12 @@ stage_arduino() {
 stage_wasm() {
   log "Stage 3: WebAssembly builds"
   : "${EMSDK:?activate emsdk first (source emsdk_env.sh)}"
+  # Emscripten's libc declares psignal(int, const char *) but does not implement it, so
+  # libiberty builds its own copy, declared with a plain char *. Make the types match.
+  for d in "$SRC/binutils-$BINUTILS_VERSION" "$SRC/gcc-$GCC_VERSION"; do
+    sed -i 's/^psignal (int signo, char \*message)$/psignal (int signo, const char *message)/' "$d/libiberty/strsignal.c"
+    grep -q '^psignal (int signo, const char \*message)$' "$d/libiberty/strsignal.c" || { echo "psignal patch did not apply in $d" >&2; exit 1; }
+  done
   local EMFLAGS="-O2 -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORTED_RUNTIME_METHODS=FS,callMain -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sALLOW_MEMORY_GROWTH=1 -sENVIRONMENT=web,worker,node -sFORCE_FILESYSTEM=1"
   # gmp, mpfr, mpc for the WebAssembly host (cc1plus needs them)
   for p in "gmp-$GMP_VERSION:--disable-assembly --enable-cxx=no" "mpfr-$MPFR_VERSION:--with-gmp=$WASM" "mpc-$MPC_VERSION:--with-gmp=$WASM --with-mpfr=$WASM"; do
