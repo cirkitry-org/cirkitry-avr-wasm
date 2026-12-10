@@ -1,0 +1,8 @@
+{
+  "name": "cirkitry-avr-wasm",
+  "private": true,
+  "type": "module",
+  "description": "Arduino (ATmega328P) compiler that runs in the browser, built from official GCC and binutils sources.",
+  "scripts": { "selftest": "node scripts/selftest.mjs" },
+  "devDependencies": { "avr8js": "0.21.1" }
+}
