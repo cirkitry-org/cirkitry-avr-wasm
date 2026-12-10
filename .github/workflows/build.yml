@@ -26,13 +26,13 @@ jobs:
           git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
           "$HOME/emsdk/emsdk" install "$EMSDK_VERSION" && "$HOME/emsdk/emsdk" activate "$EMSDK_VERSION"
       - name: Stage 1-2 (native toolchain, Arduino core)
-        run: scripts/build.sh fetch native arduino
+        run: bash scripts/build.sh fetch native arduino
       - name: Stage 3 (WebAssembly)
-        run: source "$HOME/emsdk/emsdk_env.sh" && scripts/build.sh wasm
+        run: source "$HOME/emsdk/emsdk_env.sh" && bash scripts/build.sh wasm
       - name: Stage 4 (package)
         run: |
           curl -fsSL https://www.gnu.org/licenses/gpl-3.0.txt -o LICENSE-GPL-3.0.txt
-          PATH="$PWD/work/native/bin:$PATH" scripts/build.sh package
+          PATH="$PWD/work/native/bin:$PATH" bash scripts/build.sh package
       - name: Self-test
         run: npm ci && node scripts/selftest.mjs
       - uses: actions/upload-artifact@v4
