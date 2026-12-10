@@ -139,6 +139,7 @@ stage_package() {
   node "$HERE/scripts/manifest.mjs" > "$OUT/manifest.json"
   cp "$HERE/web/compiler.js" "$HERE/web/worker.js" "$HERE/web/core.js" "$OUT/"
   cp "$HERE/LICENSE" "$HERE/LICENSE-GPL-3.0.txt" "$HERE/NOTICE.md" "$OUT/" 2>/dev/null || true
+  node "$HERE/scripts/finish.mjs" "$OUT"   # strip debug info; split files over 20 MiB
   du -sh "$OUT"/*
 }
 
