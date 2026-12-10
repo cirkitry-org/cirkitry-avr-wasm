@@ -33,10 +33,11 @@ jobs:
         run: |
           cp work/src/gcc-*/COPYING3 LICENSE-GPL-3.0.txt   # the GPL v3 text, from the GCC source we built
           PATH="$PWD/work/native/bin:$PATH" bash scripts/build.sh package
+      - uses: actions/upload-artifact@v4   # saved before the self-test, so a failing build can still be inspected
+        if: ${{ !cancelled() && hashFiles('dist/manifest.json') != '' }}
+        with: { name: cirkitry-avr-wasm, path: dist }
       - name: Self-test
         run: npm ci && node scripts/selftest.mjs
-      - uses: actions/upload-artifact@v4
-        with: { name: cirkitry-avr-wasm, path: dist }
       - name: Release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
