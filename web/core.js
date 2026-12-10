@@ -32,7 +32,10 @@ async function getTool(tool) {
   const entry = manifest.tools[tool];
   const [factoryMod, wasm] = await Promise.all([
     importModule(new URL(entry.js, base).href),
-    load(new URL(entry.wasm, base).href).then((b) => WebAssembly.compile(b)),
+    // A large program may be stored in parts (hosts cap single files); join them before compiling.
+    Promise.all([].concat(entry.wasm).map((w) => load(new URL(w, base).href)))
+      .then((parts) => { if (parts.length === 1) return parts[0]; const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; } return all; })
+      .then((b) => WebAssembly.compile(b)),
   ]);
   const t = { factory: factoryMod.default, wasm };
   modules.set(tool, t);
