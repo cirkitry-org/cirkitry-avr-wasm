@@ -50,7 +50,7 @@ stage_arduino() {
   log "Stage 2: Arduino core and libraries"
   export PATH="$NATIVE/bin:$PATH"
   local A="$SRC/ArduinoCore-avr-$ARDUINO_AVR_VERSION" B="$WORK/b-arduino"; rm -rf "$B"; mkdir -p "$B"
-  local FLAGS="-mmcu=$MCU -DF_CPU=16000000L -DARDUINO=10819 -DARDUINO_AVR_UNO -DARDUINO_ARCH_AVR -Os -w -ffunction-sections -fdata-sections -flto=none"
+  local FLAGS="-mmcu=$MCU -DF_CPU=16000000L -DARDUINO=10819 -DARDUINO_AVR_UNO -DARDUINO_ARCH_AVR -Os -w -ffunction-sections -fdata-sections -fno-lto"
   local INC="-I$A/cores/arduino -I$A/variants/standard"
   build_lib() { # name, source dirs...
     local name="$1"; shift; local objs=()
@@ -73,6 +73,8 @@ stage_arduino() {
   build_lib SPI "$A/libraries/SPI/src"
   build_lib SoftwareSerial "$A/libraries/SoftwareSerial/src"
   build_lib Servo "$SRC/Servo-$SERVO_VERSION/src/avr"
+  # The linker in the browser has no LTO plugin, so the core must hold real machine code with main() in it.
+  avr-nm "$B/libcore.a" 2>/dev/null | grep -q " T main$" || { echo "libcore.a has no main() symbol (LTO objects?)" >&2; exit 1; }
   ls -la "$B"/*.a
 }
 

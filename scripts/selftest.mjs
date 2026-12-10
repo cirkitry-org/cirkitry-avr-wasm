@@ -23,6 +23,7 @@ function run(hex, seconds, pinBit) {
 
 const blink = await compiler.compile(`void setup(){ pinMode(13, OUTPUT); Serial.begin(9600); }\nvoid loop(){ digitalWrite(13, HIGH); Serial.println("on"); delay(500); digitalWrite(13, LOW); delay(500); }`);
 check("blink compiles", blink.ok, blink.ok ? `${blink.flash} bytes` : JSON.stringify(blink.errors));
+if (!blink.ok && blink.log) console.log("---- tool log (last 40 lines) ----\n" + blink.log.trim().split("\n").slice(-40).join("\n") + "\n----");
 if (blink.ok) {
   const r = run(blink.hex, 2.1, 5), gaps = r.edges.slice(2).map((t, i) => t - r.edges[i + 1]);
   check("blink toggles every 0.5 s", gaps.length >= 3 && gaps.every((g) => Math.abs(g - 0.5) < 0.01), gaps.map((g) => g.toFixed(3)).join(","));
