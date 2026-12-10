@@ -112,7 +112,8 @@ stage_wasm() {
   # gcc's generator programs (genmodes, genmatch...) run on the build machine and link against
   # build-machine copies of libiberty and libcpp, which the top level only makes when asked.
   emmake make -j"$JOBS" all-build-libiberty all-build-libcpp
-  emmake make -j"$JOBS" all-libiberty all-libcpp all-libdecnumber all-libbacktrace configure-gcc
+  # cc1plus also links libcody (C++ modules) and gcc's own zlib, built for the WebAssembly host.
+  emmake make -j"$JOBS" all-libiberty all-libcpp all-libdecnumber all-libbacktrace all-libcody all-zlib configure-gcc
   emmake make -j"$JOBS" -C gcc cc1plus
   cp gcc/cc1plus "$OUT/tools/cc1plus.mjs" && cp gcc/cc1plus.wasm "$OUT/tools/cc1plus.wasm"
   ls -la "$OUT/tools"
