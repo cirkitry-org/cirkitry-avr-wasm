@@ -105,10 +105,13 @@ stage_wasm() {
   # gcc: cc1plus only. Generator programs run on the build machine, so they use the native compiler.
   mkdir -p "$WORK/w-gcc" && cd "$WORK/w-gcc"
   ( cd "$SRC/gcc-$GCC_VERSION" && rm -f gmp mpfr mpc )
-  CC_FOR_BUILD=gcc CXX_FOR_BUILD=g++ emconfigure "$SRC/gcc-$GCC_VERSION/configure" --host=wasm32-unknown-emscripten --build="$(uname -m)-pc-linux-gnu" --target=avr \
+  CC_FOR_BUILD=gcc CXX_FOR_BUILD=g++ AR_FOR_BUILD=ar RANLIB_FOR_BUILD=ranlib emconfigure "$SRC/gcc-$GCC_VERSION/configure" --host=wasm32-unknown-emscripten --build="$(uname -m)-pc-linux-gnu" --target=avr \
     --enable-languages=c,c++ --disable-nls --disable-libssp --disable-libcc1 --disable-shared --disable-threads --disable-plugin --disable-lto \
     --with-gmp="$WASM" --with-mpfr="$WASM" --with-mpc="$WASM" --with-avrlibc --with-dwarf2 --disable-werror --without-zstd --without-isl \
     LDFLAGS="$EMFLAGS -sSTACK_SIZE=8MB -sINITIAL_MEMORY=64MB"
+  # gcc's generator programs (genmodes, genmatch...) run on the build machine and link against
+  # build-machine copies of libiberty and libcpp, which the top level only makes when asked.
+  emmake make -j"$JOBS" all-build-libiberty all-build-libcpp
   emmake make -j"$JOBS" all-libiberty all-libcpp all-libdecnumber all-libbacktrace configure-gcc
   emmake make -j"$JOBS" -C gcc cc1plus
   cp gcc/cc1plus "$OUT/tools/cc1plus.mjs" && cp gcc/cc1plus.wasm "$OUT/tools/cc1plus.wasm"
